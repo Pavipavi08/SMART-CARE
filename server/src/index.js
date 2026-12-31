@@ -23,6 +23,7 @@ import assistantRoutes from './routes/assistant.js';
 import adminRoutes from './routes/admin.js';
 import notificationRoutes from './routes/notifications.js';
 import { notFound, errorHandler } from './middleware/helpers.js';
+import { query } from './config/db.js';
 
 dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,6 +47,10 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'SMARTCARE API', time: new Date().toISOString() }));
+app.get('/api/health/db', async (req, res) => {
+  try { await query('SELECT 1'); res.json({ db: 'ok' }); }
+  catch (e) { res.status(500).json({ db: 'error', code: e.code || null, message: e.message }); }
+});
 
 // Public endpoints
 app.use('/api/public/accidents', accidentPublic);

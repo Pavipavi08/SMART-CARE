@@ -19,7 +19,10 @@ export function notFound(req, res) {
 }
 
 export function errorHandler(err, req, res, next) {
-  console.error(`[${new Date().toISOString()}]`, err.message);
+  console.error(`[${new Date().toISOString()}]`, err.code || '', err.message);
   const status = err.status || 500;
-  res.status(status).json({ error: status === 500 ? 'Internal server error' : err.message });
+  res.status(status).json({
+    error: status === 500 ? 'Internal server error' : err.message,
+    ...(err.code ? { code: String(err.code) } : {}),
+  });
 }
