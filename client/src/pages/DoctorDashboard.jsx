@@ -14,6 +14,7 @@ export default function DoctorDashboard() {
   const [rxForm, setRxForm] = useState({ patient_id: '', diagnosis: '', notes: '', medicines: '' });
   const [avail, setAvail] = useState([]);
   const [availForm, setAvailForm] = useState({ day_of_week: 1, start_time: '09:00', end_time: '13:00', slot_duration_min: 30 });
+  const [noteDrafts, setNoteDrafts] = useState({});
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [tab, setTab] = useState('schedule');
@@ -47,6 +48,7 @@ export default function DoctorDashboard() {
   };
 
   const queueAction = (qid, action) => act(() => api.post(`/queue/${qid}/${action}`));
+  const saveNote = (cid) => act(() => api.put(`/consultations/${cid}`, { notes: noteDrafts[cid] ?? '' }), 'Consultation note saved');
   const updateAppt = (id, status) => act(() => api.put(`/appointments/${id}`, { status }), `Appointment ${status}`);
 
   const saveAvailability = async (e) => {
@@ -184,19 +186,28 @@ export default function DoctorDashboard() {
       {tab === 'consults' && (
         <div className="space-y-3">
           {consults.length === 0 ? <EmptyState text="No video consultations." /> : consults.map((c) => (
-            <div key={c.id} className="card flex flex-wrap justify-between items-center gap-2">
-              <div>
-                <b>{c.patient_name}</b>
-                <p className="text-sm text-slate-500">{new Date(c.scheduled_at).toLocaleString()} • Room: {c.room_id}</p>
+            <div key={c.id} className="card">
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <b>{c.patient_name}</b>
+                  <p className="text-sm text-slate-500">{new Date(c.scheduled_at).toLocaleString()} • Room: {c.room_id}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={c.status} />
+                  {['scheduled','active'].includes(c.status) && (
+                    <>
+                      <button onClick={async () => { await api.put(`/consultations/${c.id}`, { status: 'active' }); window.open(`/consult/${c.id}`, '_blank'); }} className="btn-teal text-xs px-3">Join</button>
+                      {c.status === 'active' && <button onClick={() => act(() => api.put(`/consultations/${c.id}`, { status: 'completed' }))} className="btn-outline text-xs px-3">End</button>}
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <StatusBadge status={c.status} />
-                {['scheduled','active'].includes(c.status) && (
-                  <>
-                    <button onClick={async () => { await api.put(`/consultations/${c.id}`, { status: 'active' }); window.open(`/consult/${c.id}`, '_blank'); }} className="btn-teal text-xs px-3">Join</button>
-                    {c.status === 'active' && <button onClick={() => act(() => api.put(`/consultations/${c.id}`, { status: 'completed' }))} className="btn-outline text-xs px-3">End</button>}
-                  </>
-                )}
+              <div className="mt-3">
+                <label className="label text-xs">Consultation Notes</label>
+                <textarea className="input !py-2 text-sm" rows={2} value={noteDrafts[c.id] ?? c.notes ?? ''}
+                  onChange={(e) => setNoteDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
+                  placeholder="Symptoms observed, advice given, follow-up…" />
+                <button onClick={() => saveNote(c.id)} className="btn-outline text-xs px-3 mt-2">Save Note</button>
               </div>
             </div>
           ))}

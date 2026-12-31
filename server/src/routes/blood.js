@@ -154,7 +154,7 @@ router.put('/requests/:id', requireRole('admin','doctor'), async (req, res) => {
   const { status } = req.body || {};
   if (!['open','fulfilled','cancelled'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
   const { rows } = await query(
-    `UPDATE blood_requests SET status=$2, fulfilled_at=CASE WHEN $2='fulfilled' THEN NOW() ELSE fulfilled_at END WHERE id=$1 RETURNING *`,
+    `UPDATE blood_requests SET status=$2::varchar, fulfilled_at=CASE WHEN $2::varchar='fulfilled' THEN NOW() ELSE fulfilled_at END WHERE id=$1 RETURNING *`,
     [req.params.id, status]);
   if (!rows[0]) return res.status(404).json({ error: 'Request not found' });
   res.json(rows[0]);

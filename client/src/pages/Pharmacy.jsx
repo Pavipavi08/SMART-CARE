@@ -119,17 +119,38 @@ export default function Pharmacy() {
               {cartHasRx && (
                 <div className="mb-3">
                   {prescriptions.length === 0 ? (
-                    <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2">You have no prescriptions on file. Book a doctor consultation first to get one.</p>
-                  ) : (
-                    <div className="float-field">
-                      <select className="input !py-2 text-sm" id="rx-prescription" placeholder=" " value={prescriptionId} onChange={(e) => setPrescriptionId(e.target.value)}>
-                        <option value="">Select prescription…</option>
-                        {prescriptions.map((p) => (
-                          <option key={p.id} value={p.id}>Dr. {p.doctor_name} — {new Date(p.issued_at).toLocaleDateString()}{p.diagnosis ? ` (${p.diagnosis})` : ''}</option>
-                        ))}
-                      </select>
-                      <label className="float-label" htmlFor="rx-prescription">Prescription required *</label>
+                    <div className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2">
+                      You have no prescriptions on file — prescription-only medicines can't be ordered yet.
+                      <a href="/book" className="block font-semibold text-brand-blue underline mt-1">Book a doctor consultation to get a prescription →</a>
                     </div>
+                  ) : (
+                    <>
+                      <div className="float-field">
+                        <select className="input !py-2 text-sm" id="rx-prescription" placeholder=" " value={prescriptionId} onChange={(e) => setPrescriptionId(e.target.value)}>
+                          <option value="">Select prescription…</option>
+                          {prescriptions.map((p) => (
+                            <option key={p.id} value={p.id}>Dr. {p.doctor_name} — {new Date(p.issued_at).toLocaleDateString()}{p.diagnosis ? ` (${p.diagnosis})` : ''}</option>
+                          ))}
+                        </select>
+                        <label className="float-label" htmlFor="rx-prescription">Prescription required *</label>
+                      </div>
+                      {prescriptionId && (() => {
+                        const p = prescriptions.find((x) => x.id === prescriptionId);
+                        if (!p) return null;
+                        const medsList = Array.isArray(p.medicines) ? p.medicines : String(p.medicines || '').split('\n').filter(Boolean).map((l) => {
+                          const [name, dosage] = l.split('|').map((s) => s.trim());
+                          return { name, dosage };
+                        });
+                        return medsList.length ? (
+                          <div className="mt-2 bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-xs text-emerald-800">
+                            <b>Covered medicines:</b>
+                            <ul className="list-disc ml-4 mt-1">
+                              {medsList.map((m, i) => <li key={i}>{m.name}{m.dosage ? ` — ${m.dosage}` : ''}</li>)}
+                            </ul>
+                          </div>
+                        ) : null;
+                      })()}
+                    </>
                   )}
                 </div>
               )}

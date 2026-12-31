@@ -27,6 +27,13 @@ export async function sendWhatsApp({ phone, templateName, messageType, relatedEn
   );
   const notifId = rows[0].id;
 
+  // No reachable number on file — record the attempt as failed instead of
+  // crashing on the NOT NULL constraint or calling the API with a bad number.
+  if (!phone) {
+    await query(`UPDATE whatsapp_notifications SET status='failed' WHERE id=$1`, [notifId]);
+    return { id: notifId, status: 'failed', error: 'No phone number on file' };
+  }
+
   if (!whatsappEnabled) {
     console.log(`[WhatsApp SIMULATED] to=${phone} type=${messageType} link=${secureLink}`);
     await query(`UPDATE whatsapp_notifications SET status='delivered', sent_at=NOW(), provider_message_id=$2 WHERE id=$1`,

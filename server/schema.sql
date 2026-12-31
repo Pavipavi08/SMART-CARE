@@ -154,6 +154,7 @@ CREATE TABLE IF NOT EXISTS video_consultations (
     scheduled_at    TIMESTAMPTZ NOT NULL,
     started_at      TIMESTAMPTZ,
     ended_at        TIMESTAMPTZ,
+    notes           TEXT,
     created_at      TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -392,7 +393,7 @@ CREATE TABLE IF NOT EXISTS lab_report_approvals (
 CREATE TABLE IF NOT EXISTS whatsapp_notifications (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id         UUID REFERENCES users(id),
-    phone           VARCHAR(20) NOT NULL,
+    phone           VARCHAR(20),
     template_name   VARCHAR(100),
     message_type    VARCHAR(50) NOT NULL,
     related_entity_type VARCHAR(50),

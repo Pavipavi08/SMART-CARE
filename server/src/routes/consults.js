@@ -64,10 +64,11 @@ router.post('/', requireRole('patient','doctor','admin'), async (req, res) => {
 
 // Join/update status (start/end consultation)
 router.put('/:id', requireRole('patient','doctor','admin'), async (req, res) => {
-  const { status } = req.body || {};
-  if (!['scheduled','active','completed','cancelled'].includes(status)) {
+  const { status, notes } = req.body || {};
+  if (status && !['scheduled','active','completed','cancelled'].includes(status)) {
     return res.status(400).json({ error: 'Invalid status' });
   }
+  if (!status && notes === undefined) return res.status(400).json({ error: 'status or notes required' });
   const { rows: vc } = await query('SELECT * FROM video_consultations WHERE id=$1', [req.params.id]);
   if (!vc[0]) return res.status(404).json({ error: 'Consultation not found' });
   const c = vc[0];
@@ -80,8 +81,13 @@ router.put('/:id', requireRole('patient','doctor','admin'), async (req, res) => 
   }
   const extra = status === 'active' ? ', started_at=COALESCE(started_at,NOW())' :
                 status === 'completed' ? ', ended_at=NOW()' : '';
+  const sets = [];
+  const params = [req.params.id];
+  if (status) { params.push(status); sets.push(`status=$${params.length}`); }
+  if (notes !== undefined) { params.push(notes); sets.push(`notes=$${params.length}`); }
+  if (extra) sets.push(extra.slice(2));
   const { rows } = await query(
-    `UPDATE video_consultations SET status=$2 ${extra} WHERE id=$1 RETURNING *`, [req.params.id, status]);
+    `UPDATE video_consultations SET ${sets.join(', ')} WHERE id=$1 RETURNING *`, params);
   res.json(rows[0]);
 });
 

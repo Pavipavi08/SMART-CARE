@@ -61,6 +61,11 @@ router.post('/orders', requireRole('patient'), async (req, res) => {
   const { items, delivery_address, prescription_id } = req.body || {};
   if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: 'items array required: [{medicine_id, quantity}]' });
   const pid = await getProfileId(req, res);
+  // Validate the prescription exists and belongs to this patient
+  if (prescription_id) {
+    const pr = await query('SELECT id FROM prescriptions WHERE id=$1 AND patient_id=$2', [prescription_id, pid]);
+    if (!pr.rows[0]) return res.status(400).json({ error: 'Invalid or unauthorized prescription' });
+  }
   const client = await getClient();
   try {
     await client.query('BEGIN');
