@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white text-slate-800 antialiased; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]; }
+  .btn-primary { @apply btn bg-brand-blue text-white hover:bg-blue-700 focus:ring-brand-blue; }
+  .btn-teal { @apply btn bg-brand-teal text-white hover:bg-teal-700 focus:ring-brand-teal; }
+  .btn-outline { @apply btn border-2 border-brand-blue text-brand-blue hover:bg-brand-light; }
+  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
+  .card { @apply bg-white rounded-2xl border border-slate-200 shadow-sm p-5; }
+  .input { @apply w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/40 focus:border-brand-blue min-h-[44px]; }
+  .label { @apply block text-sm font-medium text-slate-700 mb-1.5; }
+  .badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold; }
+  .th { @apply px-3 py-2.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap; }
+  .td { @apply px-3 py-3 text-sm text-slate-700 align-top; }
+  .section-title { @apply text-2xl md:text-3xl font-bold text-brand-dark; }
+
+  /* Floating labels — label sits inside the field like a placeholder and
+     floats to the top border on focus or when the field has a value.
+     Requires: .float-field wrapper, input/textarea with placeholder=" ",
+     and the <label class="float-label"> placed immediately AFTER the field. */
+  .float-field { @apply relative; }
+  .float-field .float-label {
+    @apply absolute left-3.5 text-sm text-slate-500 pointer-events-none;
+    top: 50%; transform: translateY(-50%);
+    transition: all .2s ease;
+    max-width: calc(100% - 1.75rem);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding: 0 .2rem;
+  }
+  .float-field input:focus + .float-label,
+  .float-field input:not(:placeholder-shown) + .float-label,
+  .float-field textarea:focus + .float-label,
+  .float-field textarea:not(:placeholder-shown) + .float-label,
+  .float-field select:focus + .float-label,
+  .float-field select:not(:has(option[value=""]:checked)) + .float-label {
+    top: 0; transform: translateY(-50%);
+    font-size: .68rem; font-weight: 600; letter-spacing: .01em;
+    color: #2563eb;
+    background: #fff;
+  }
+  /* While a select shows its empty placeholder option, hide the option text
+     so the floating label can act as the placeholder. */
+  .float-field select:has(option[value=""]:checked) { color: transparent; }
+  .float-field select:has(option[value=""]:checked):focus { color: #0f172a; }
+  /* Keep floated label from overlapping the field's focus ring */
+  .float-field input:focus,
+  .float-field select:focus,
+  .float-field textarea:focus { border-color: #2563eb; }
+}
+
+@media (max-width: 640px) {
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 640px; }
+}

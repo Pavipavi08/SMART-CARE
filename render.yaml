@@ -1,0 +1,23 @@
+# Render Blueprint — deploys SMARTCARE (React client + Express API) as one service.
+# Database: use a free Neon/Supabase Postgres and set DATABASE_URL below.
+services:
+  - type: web
+    name: smartcare
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: cd client && npm install && npm run build && cd ../server && npm install --omit=dev
+    preDeployCommand: cd server && npm run db:init && npm run db:seed
+    startCommand: cd server && node src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # set to your Neon/Supabase Postgres connection string
+      - key: PGSSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false # set to https://<your-service>.onrender.com after first deploy
